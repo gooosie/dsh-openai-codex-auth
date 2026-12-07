@@ -55,5 +55,5 @@ All consume tests use injected mock transports. No real consume endpoint or
 real reset credit has been used to validate this feature. Unit tests cover
 request contract, sanitization, confirmation/cancellation, double-clicks,
 account changes during preflight, and idempotent uncertain retries. The isolated
-DSH Web UI uses fake usage/card snapshots and a stubbed Remote controller.
+DSH Web UI uses synthetic usage/card snapshots and mocked Remote responses.
 Real redemption and actual account eligibility remain unverified.

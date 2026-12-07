@@ -2,9 +2,9 @@
 
 [简体中文](./README.zh-CN.md) | **English**
 
-Adds an `openai-codex` model provider to
+Unofficial plugin that adds an `openai-codex` model provider to
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Sign in
-with an eligible ChatGPT subscription instead of an OpenAI Platform API key.
+with a ChatGPT account that has Codex access.
 
 If your profile configures the built-in `llm-pi-ai.providers.openai-codex` route,
 disable it before enabling this plugin to avoid a provider registration conflict.
@@ -24,14 +24,17 @@ disable it before enabling this plugin to avoid a provider registration conflict
 
 ## Requirements
 
-- DSH `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.1-rc.5`, or `>=0.2.2-rc.1 <0.2.3-0`.
+- DSH `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.1-rc.5`, `>=0.2.2-rc.1 <0.2.3-0`, or `0.2.3-alpha.4`.
   See [package.json](./package.json) for compatible Cordis and pi-ai versions.
 - Node.js `>=22.19.0` for CLI installations. Desktop includes its own runtime.
-- A ChatGPT subscription eligible for Codex, with device-code sign-in enabled.
+  DSH `0.2.3-alpha.4` requires Node.js `^24.22.3 || >=26.13.1`.
+- A ChatGPT account with Codex access and device-code sign-in enabled.
+  See [OpenAI's plan availability](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
 
 Available models depend on the host's pi-ai catalog and your account. Web
-settings were verified on DSH `0.2.2-rc.5`, and Desktop compatibility checks
-covered the bundled `0.2.2-rc.3` runtime.
+settings and logged-out status reads were verified on DSH `0.2.2-rc.5` and
+`0.2.3-alpha.4`. Desktop compatibility tests used its bundled `0.2.2-rc.5`
+dependencies. Usage and reset-card interactions were tested with mock data.
 
 ## Install or update
 
@@ -145,7 +148,7 @@ $desktopDsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli
 To install, run the following.
 
 ```powershell
-& $desktopDsh plugin --profile desktop add dsh-openai-codex-auth@0.6.7
+& $desktopDsh plugin --profile desktop add dsh-openai-codex-auth
 ```
 
 To install from source on this version, run the same command from the
@@ -161,8 +164,9 @@ Reopen Desktop after either operation.
 
 ## Security
 
-- OAuth tokens are stored locally under `PI_OAUTH_OPENAI_CODEX` in
-  `$DSH_HOME/.credentials.yaml` and are never sent to the settings page.
+- DSH's credential service stores OAuth tokens under `PI_OAUTH_OPENAI_CODEX`.
+  Its default local store is `$DSH_HOME/.credentials.yaml`. The settings page
+  receives sanitized login and usage state.
 - Usage data retains aggregate percentages, reset times, Credits, and reset-card counts, expiry timestamps and opaque card IDs for selection.
 - Never commit or share `.credentials.yaml`, `auth.json`, or environment files.
 

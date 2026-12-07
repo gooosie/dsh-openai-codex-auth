@@ -56,7 +56,14 @@ for (const modelId of ["gpt-5.5", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]) {
 		const stream = createImageHarness(t, async (ref, policy) => {
 			imageReads++;
 			assert.equal(ref, attachment);
-			assert.deepEqual(policy, { width: 1, height: 1, maxBytes: 1_048_576 });
+			assert.equal(policy.width, 1);
+			assert.equal(policy.height, 1);
+			const maxBytes = policy.maxBytes ?? policy.maxImageBytes;
+			assert.ok(Number.isSafeInteger(maxBytes) && maxBytes > 0 && maxBytes <= 1_048_576,
+				"the host receives a finite positive image byte limit within the Codex cap");
+			if (policy.imageTargetBytes !== undefined) {
+				assert.equal(policy.imageTargetBytes, maxBytes);
+			}
 			return { ...ref, data, variantId: "test-variant" };
 		}, modelId);
 		const providerContext = await stream([{ role: "user", content: [

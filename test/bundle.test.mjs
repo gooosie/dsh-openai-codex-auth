@@ -46,14 +46,15 @@ test("web client uses the Typed Remote gateway instead of settings allowlists", 
 	assert.match(client, /ctx\.remote\.\$mount\(REMOTE_CONTRIBUTION\)/);
 });
 
-test("web client targets the tested DSH 0.2.0, 0.2.1 and 0.2.2 module contracts", () => {
+test("web client preserves existing DSH support and adds the tested 0.2.3 alpha contract", () => {
 	const dshPeers = Object.entries(packageJson.peerDependencies)
 		.filter(([name]) => name.startsWith("@deepseek-ai/dsh-"));
 	for (const [name, range] of dshPeers) {
-		assert.equal(range, "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.5 || >=0.2.2-rc.1 <0.2.3-0", `${name} must bound support to the DSH 0.2.2 release line`);
+		assert.equal(range, "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.5 || >=0.2.2-rc.1 <0.2.3-0 || 0.2.3-alpha.4", `${name} must retain existing versions and add only the verified alpha`);
 	}
-	assert.equal(packageJson.peerDependencies["@deepseek-ai/cordis"], "~4.0.4 || ~4.1.0");
-	assert.equal(packageJson.peerDependencies["@earendil-works/pi-ai"], "0.87.1 || 1.1.0 || 1.3.0 || 1.4.0 || >=1.5.0 <1.6.0");
+	assert.equal(packageJson.peerDependencies["@deepseek-ai/cordis"], "~4.0.4 || ~4.1.0 || 4.2.0-alpha.3");
+	assert.equal(packageJson.peerDependencies["@deepseek-ai/schemastery"], "^3.18.4 || 3.20.0-alpha.3");
+	assert.equal(packageJson.peerDependencies["@earendil-works/pi-ai"], "0.87.1 || 1.1.0 || 1.3.0 || 1.4.0 || >=1.5.0 <1.6.0 || 1.8.0");
 	assert.equal(packageJson.dsh.client.inject.includes("@deepseek-ai/dsh-client-runtime"), false);
 	assert.equal("@deepseek-ai/dsh-client-web-react" in packageJson.peerDependencies, false);
 

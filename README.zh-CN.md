@@ -2,9 +2,8 @@
 
 **简体中文** | [English](./README.md)
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 增加
-`openai-codex` 模型提供方，通过符合资格的 ChatGPT 订阅登录，无需配置 OpenAI
-Platform API Key。
+非官方插件，为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 增加
+`openai-codex` 模型提供方，通过具有 Codex 使用资格的 ChatGPT 账号登录。
 
 如果当前配置启用了内置 `llm-pi-ai.providers.openai-codex` 路由，请先停用该路由，再启用本插件，避免提供方注册冲突。
 
@@ -23,13 +22,16 @@ Platform API Key。
 
 ## 要求
 
-- DSH `0.2.0-rc.2`、`0.2.1-rc.2`、`0.2.1-rc.5` 或 `>=0.2.2-rc.1 <0.2.3-0`。
+- DSH `0.2.0-rc.2`、`0.2.1-rc.2`、`0.2.1-rc.5`、`>=0.2.2-rc.1 <0.2.3-0` 或 `0.2.3-alpha.4`。
   Cordis 和 pi-ai 的兼容版本见 [package.json](./package.json)。
 - CLI 安装需要 Node.js `>=22.19.0`。桌面版自带运行时。
-- 具有 Codex 使用资格并已启用设备码登录的 ChatGPT 订阅。
+  DSH `0.2.3-alpha.4` 需要 Node.js `^24.22.3 || >=26.13.1`。
+- 具有 Codex 使用资格并已启用设备码登录的 ChatGPT 账号。
+  套餐支持范围见 [OpenAI 说明](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)。
 
-可用模型取决于宿主的 pi-ai 目录和账号权限。Web 设置页已在 DSH `0.2.2-rc.5` 验证，
-桌面版已验证 `0.2.2-rc.3` 的内置运行时。
+可用模型取决于宿主的 pi-ai 目录和账号权限。Web 设置页及未登录状态读取已在 DSH
+`0.2.2-rc.5` 和 `0.2.3-alpha.4` 验证。桌面兼容性测试使用其 `0.2.2-rc.5` 内置依赖，
+用量及重置卡交互使用模拟数据测试。
 
 ## 安装或更新
 
@@ -129,7 +131,7 @@ $desktopDsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli
 安装时运行以下命令。
 
 ```powershell
-& $desktopDsh plugin --profile desktop add dsh-openai-codex-auth@0.6.7
+& $desktopDsh plugin --profile desktop add dsh-openai-codex-auth
 ```
 
 如果要在这个版本中从源码安装，请在仓库根目录运行同一安装命令，并将包名替换为 `.`。
@@ -144,8 +146,8 @@ $desktopDsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli
 
 ## 安全
 
-- OAuth token 以 `PI_OAUTH_OPENAI_CODEX` 项保存在本地
-  `$DSH_HOME/.credentials.yaml`，不会发送到设置页面；
+- OAuth 令牌由 DSH 凭据服务以 `PI_OAUTH_OPENAI_CODEX` 项保存，默认本地存储文件为
+  `$DSH_HOME/.credentials.yaml`。设置页读取脱敏后的登录与用量状态。
 - 用量数据只保留聚合百分比、重置时间、Credits，以及重置卡数量、到期时间和选卡所需的卡片标识，不包含用户身份信息；
 - 请勿提交或分享 `.credentials.yaml`、`auth.json` 或环境变量文件。
 
