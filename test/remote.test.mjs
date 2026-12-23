@@ -53,14 +53,39 @@ test("host result codecs expose lazy factories for DSH 0.1.7", () => {
 	}
 });
 
-test("browser mounts matching lazy result codecs", async () => {
+function loadClient() {
 	let client;
-	let contribution;
 	runInNewContext(readFileSync(new URL("../lib/client.js", import.meta.url), "utf8"), {
 		window: { __ModuleLoader__: { load: ({ factory }) => {
-			client = factory(() => ({}));
+			client = factory(() => ({ createSnapshotStore: () => ({}) }));
 		} } }
 	});
+	return client;
+}
+
+test("browser uses the DSH 0.4 Remote key and falls back on older hosts", async () => {
+	for (const key of ["remote:openaiCodex", "remote.openaiCodex"]) {
+		const lookups = [];
+		let disposed = false;
+		const dispose = await loadClient().apply({
+			remote: { $mount: async () => async () => { disposed = true; } },
+			get(name) {
+				lookups.push(name);
+				return name === key ? {} : undefined;
+			},
+			effect: (apply) => apply(),
+			locale: { register() {}, bind: () => () => {} },
+			slots: { inject() {} }
+		});
+		assert.deepEqual(lookups, key.includes(":") ? [key] : ["remote:openaiCodex", key]);
+		await dispose();
+		assert.equal(disposed, true);
+	}
+});
+
+test("browser mounts matching lazy result codecs", async () => {
+	const client = loadClient();
+	let contribution;
 	// Stop immediately after mounting: no UI, OAuth or network activity.
 	const mounted = new Error("mounted");
 	await assert.rejects(client.apply({ remote: { $mount: async (value) => {
