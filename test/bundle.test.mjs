@@ -47,21 +47,23 @@ test("web client uses the Typed Remote gateway instead of settings allowlists", 
 	assert.match(client, /ctx\.remote\.\$mount\(REMOTE_CONTRIBUTION\)/);
 });
 
-test("DSH peers keep older lines and opt in to the tested 0.4 alpha only", () => {
+test("DSH peers retain older lines and accept 0.4 from alpha.1 in npm and DSH", () => {
 	const dshPeers = Object.entries(packageJson.peerDependencies)
 		.filter(([name]) => name.startsWith("@deepseek-ai/dsh-"));
 	assert.equal(dshPeers.length, 6);
 	assert.equal(new Set(dshPeers.map(([, range]) => range)).size, 1);
 	for (const [name, range] of dshPeers) {
-		for (const version of ["0.2.0-rc.2", "0.2.1-rc.2", "0.2.1-rc.5", "0.2.2-rc.1", "0.2.2-rc.5", "0.2.3-alpha.4", "0.3.0-rc.2", "0.3.0-rc.5", "0.3.0", "0.3.99", "0.4.0-alpha.1"]) {
+		const supported = ["0.2.0-rc.2", "0.2.1-rc.2", "0.2.1-rc.5", "0.2.2-rc.1", "0.2.2-rc.5", "0.2.3-alpha.4", "0.3.0-rc.2", "0.3.0-rc.5", "0.3.0", "0.3.99",
+			"0.4.0-alpha.1", "0.4.0-alpha.2", "0.4.0-alpha.3", "0.4.0-rc.1", "0.4.0", "0.4.1"];
+		for (const version of supported) {
 			assert.ok(semver.satisfies(version, range), `${name} must accept ${version} in npm`);
 		}
 		// DSH app-boot includes prereleases even when the patch number changes.
 		const accepts = (version) => semver.satisfies(version, range, { includePrerelease: true });
-		for (const version of ["0.2.3-alpha.5", "0.2.4-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.5", "0.3.1-rc.1", "0.3.99", "0.4.0-alpha.1"]) {
+		for (const version of [...supported, "0.2.3-alpha.5", "0.2.4-rc.1", "0.3.0-rc.3", "0.3.1-rc.1", "0.4.1-rc.1"]) {
 			assert.ok(accepts(version), `${name} must accept ${version} in DSH`);
 		}
-		for (const version of ["0.1.9", "0.2.2-alpha.1", "0.2.3-alpha.3", "0.3.0-alpha.1", "0.3.0-rc.1", "0.4.0-alpha.0", "0.4.0-alpha.2", "0.4.0", "1.0.0"]) {
+		for (const version of ["0.1.9", "0.2.2-alpha.1", "0.2.3-alpha.3", "0.3.0-alpha.1", "0.3.0-rc.1", "0.4.0-alpha.0", "0.5.0-alpha.1", "0.5.0", "1.0.0"]) {
 			assert.ok(!accepts(version), `${name} must reject ${version} in DSH`);
 		}
 	}
@@ -74,9 +76,10 @@ test("framework peers cover development versions and supported patch updates", (
 		assert.ok(semver.satisfies(packageJson.devDependencies[name], range), name);
 	}
 	for (const [name, supported, unsupported] of [
-		["@deepseek-ai/cordis", ["4.0.4", "4.1.0", "4.2.0-alpha.3", "4.2.2-alpha.3", "4.2.9"], ["4.3.0"]],
-		["@deepseek-ai/schemastery", ["3.18.4", "3.19.0", "3.20.0-alpha.3", "3.20.0", "3.20.2-alpha.3"], ["4.0.0"]],
-		["@earendil-works/pi-ai", ["0.87.1", "1.1.0", "1.3.0", "1.4.0", "1.5.2", "1.8.0", "1.9.0", "1.10.9", "1.11.0", "1.11.9"], ["1.6.0", "1.12.0-alpha.1", "1.12.0", "2.0.0"]]
+		["@deepseek-ai/cordis", ["4.0.4", "4.1.0", "4.2.0-alpha.3", "4.2.2-alpha.3", "4.2.2-alpha.4", "4.2.9", "4.3.0", "4.3.1"], ["4.4.0"]],
+		["@deepseek-ai/schemastery", ["3.18.4", "3.19.0", "3.20.0-alpha.3", "3.20.0", "3.20.2-alpha.3", "3.20.2-alpha.4", "3.21.0"], ["4.0.0"]],
+		["@earendil-works/pi-ai", ["0.87.1", "1.1.0", "1.3.0", "1.4.0", "1.5.2", "1.8.0", "1.9.0", "1.10.9", "1.11.0", "1.11.9", "1.12.0", "1.12.9"],
+			["1.6.0", "1.7.0", "1.12.0-alpha.1", "1.13.0-alpha.1", "1.13.0", "2.0.0"]]
 	]) {
 		const range = packageJson.peerDependencies[name];
 		for (const version of supported) assert.ok(semver.satisfies(version, range), `${name}@${version}`);

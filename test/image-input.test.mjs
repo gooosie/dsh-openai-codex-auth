@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Context } from "@deepseek-ai/cordis";
+import { openaiCodexProvider } from "@earendil-works/pi-ai/providers/openai-codex";
 import { OpenAICodexAuthService } from "../lib/index.js";
-import { createCodexProvider } from "../lib/provider.js";
 
 function createImageHarness(t, readImageRequest, modelId) {
 	const ctx = new Context();
@@ -41,12 +41,11 @@ function createImageHarness(t, readImageRequest, modelId) {
 	};
 }
 
-for (const modelId of ["gpt-5.5", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]) {
+// Check every image model advertised by the host, independently of the plugin's model list.
+const imageModels = openaiCodexProvider().getModels().filter((model) => model.input.includes("image"));
+assert.ok(imageModels.length > 0, "pi-ai supplies at least one image-capable Codex model");
+for (const { id: modelId } of imageModels) {
 	test(`registered Codex adapter prepares image input for ${modelId}`, async (t) => {
-		if (!createCodexProvider().getModels().some((model) => model.id === modelId)) {
-			t.skip(`${modelId} is not supplied by this host's pi-ai catalog`);
-			return;
-		}
 		const data = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1ioAAAAASUVORK5CYII=", "base64");
 		const attachment = {
 			attachmentId: "test-image", mediaType: "image/png", bytes: data.length,

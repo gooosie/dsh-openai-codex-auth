@@ -24,21 +24,22 @@ disable it before enabling this plugin to avoid a provider registration conflict
 
 ## Requirements
 
-- DSH `0.4.0-alpha.1` or **0.3.x** from `0.3.0-rc.2` onward (`~0.3.0-rc.2`).
-  Support for 0.4 is limited to this alpha release.
+- DSH **0.4.x** from `0.4.0-alpha.1` onward (`~0.4.0-alpha.1`), including `0.4.0-rc.1`,
+  or **0.3.x** from `0.3.0-rc.2` onward (`~0.3.0-rc.2`).
   Older hosts can use `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.1-rc.5`,
   `>=0.2.2-rc.1 <0.2.3-0`, or `~0.2.3-alpha.4`.
-  DSH supplies the plugin's peer dependencies, including pi-ai (now supported
-  through 1.11.x). See [package.json](./package.json) for the full ranges.
+  DSH supplies the plugin's peer dependencies, including pi-ai. The plugin
+  supports pi-ai 1.8.x through 1.12.x and selected older versions listed in
+  [package.json](./package.json).
 - CLI installations require Node.js `>=22.19.0` and must meet the host's own
-  requirements. DSH `0.4.0-alpha.1`, `0.3.0-rc.2` and `0.2.3-alpha.4` require
+  requirements. DSH `0.4.0-rc.1`, `0.3.0-rc.2` and `0.2.3-alpha.4` require
   `^24.22.3 || >=26.13.1`. Desktop includes its own runtime.
 - A ChatGPT account with Codex access and device-code sign-in enabled.
   See [OpenAI's plan availability](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
 
 Available models depend on the host's pi-ai catalog and your account. Web
 settings and logged-out status reads were verified on DSH `0.2.2-rc.5`,
-`0.3.0-rc.5` and `0.4.0-alpha.1`, and on the Web host bundled with Windows
+`0.3.0-rc.5`, `0.4.0-alpha.1` through `0.4.0-alpha.3`, and `0.4.0-rc.1`, and on the Web host bundled with Windows
 Desktop `0.3.0-rc.5`. Sign-in, usage and reset-card tests use mock data.
 
 ## Install or update
