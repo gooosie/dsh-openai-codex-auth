@@ -1,193 +1,97 @@
+<div align="center">
+
 # dsh-openai-codex-auth
 
-[简体中文](./README.zh-CN.md) | **English**
+Sign in to **OpenAI Codex** with your ChatGPT account in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — no API key required.
 
-Unofficial plugin that adds an `openai-codex` model provider to
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Sign in
-with a ChatGPT account that has Codex access.
+[![npm](https://img.shields.io/npm/v/dsh-openai-codex-auth?style=flat-square&color=2563eb&label=npm)](https://www.npmjs.com/package/dsh-openai-codex-auth)
+[![License](https://img.shields.io/badge/license-MIT-475569?style=flat-square)](./LICENSE)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-Community%20Plugin-0f172a?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
-If your profile configures the built-in `llm-pi-ai.providers.openai-codex` route,
-disable it before enabling this plugin to avoid a provider registration conflict.
+[简体中文](./README.zh-CN.md) · **English** · [Advanced Guide](https://github.com/gooosie/dsh-openai-codex-auth/blob/main/docs/advanced.md)
+
+</div>
 
 <p align="center">
-  <img src="./docs/assets/openai-codex-settings-en.png" alt="OpenAI Codex settings in English" width="760">
+  <img src="./docs/assets/openai-codex-settings-en.png" alt="OpenAI Codex settings showing connection status, remaining quota, reset cards, and proxy mode" width="680">
 </p>
 
 ## Features
 
-- ChatGPT sign-in through the OpenAI Codex OAuth device-code flow.
-- Codex models in the DSH model selector, with model-specific reasoning levels.
-- Local credential storage and automatic token refresh.
-- Login status, rolling usage windows, reset times, and Credits in Settings.
-- Reset-card counts, expiry dates, and per-card redemption with confirmation.
-- Switch between DSH transport and Windows manual system proxy without restarting.
+| Capability | Description |
+| --- | --- |
+| **ChatGPT OAuth Sign-in** | Authenticate via OpenAI's device-code flow with no API key. Credentials are stored locally by DSH and refreshed automatically while it runs. |
+| **Codex Models & Reasoning** | Pick available Codex models directly in the DSH model selector and tune model-specific reasoning levels. |
+| **Quota & Credits Overview** | Check rolling usage windows, remaining quota percentages, next reset times, and Credits balance in Settings. |
+| **Reset Cards** | View available reset cards sorted by local expiry and redeem a chosen card with explicit confirmation. |
+| **Hot-Swappable Proxy** | Switch between DSH's network settings and the Windows manual system proxy without restarting DSH. |
+| **Multilingual & Agent Tools** | Follows DSH's locale across 8 languages and exposes `codex_login`, `codex_status`, and `codex_logout` tools to agents. |
 
-## Requirements
+## Installation
 
-- DSH **0.4.x** from `0.4.0-alpha.1` onward (`~0.4.0-alpha.1`), including `0.4.0-rc.1`,
-  or **0.3.x** from `0.3.0-rc.2` onward (`~0.3.0-rc.2`).
-  Older hosts can use `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.1-rc.5`,
-  `>=0.2.2-rc.1 <0.2.3-0`, or `~0.2.3-alpha.4`.
-  DSH supplies the plugin's peer dependencies, including pi-ai. The plugin
-  supports pi-ai 1.8.x through 1.12.x and selected older versions listed in
-  [package.json](./package.json).
-- CLI installations require Node.js `>=22.19.0` and must meet the host's own
-  requirements. DSH `0.4.0-rc.1`, `0.3.0-rc.2` and `0.2.3-alpha.4` require
-  `^24.22.3 || >=26.13.1`. Desktop includes its own runtime.
-- A ChatGPT account with Codex access and device-code sign-in enabled.
-  See [OpenAI's plan availability](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+Make sure your [ChatGPT account has Codex access](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) and device-code sign-in is enabled.
 
-Available models depend on the host's pi-ai catalog and your account. Web
-settings and logged-out status reads were verified on DSH `0.2.2-rc.5`,
-`0.3.0-rc.5`, `0.4.0-alpha.1` through `0.4.0-alpha.3`, and `0.4.0-rc.1`, and on the Web host bundled with Windows
-Desktop `0.3.0-rc.5`. Sign-in, usage and reset-card tests use mock data.
+> **Note:** If you already use DSH's built-in OpenAI Codex provider, disable it first to avoid a provider registration conflict.
 
-## Install or update
+### Windows Desktop
 
-### CLI / Web
+Open **Plugins → Add plugin**, paste the package name below, and install. Restart DSH if prompted. You can check for updates anytime from the plugin details page.
+
+```text
+dsh-openai-codex-auth
+```
+
+### Web / CLI
+
+Run the following command on the host running DSH, then restart the Web service:
 
 ```sh
 dsh plugin --profile web add dsh-openai-codex-auth
 ```
 
-Restart DSH after installing or updating.
+## Quick Start
 
-### Windows Desktop
+1. Open **Settings → OpenAI Codex** and click **Sign in with ChatGPT**.
+2. Click **Copy code**, open the verification page, paste the code, and authorize access.
+3. Return to DSH. Once **Connected to ChatGPT** appears, choose a model under **OpenAI Codex** in the chat model selector.
 
-Use Desktop's plugin manager to install or update `dsh-openai-codex-auth` in
-the active Desktop profile. Restart Desktop when prompted.
+After signing in, **Settings → OpenAI Codex** automatically displays your remaining quota, reset schedule, and available reset cards.
 
-### From source
+## Proxy & Reset Cards
 
-For CLI / Web, run the following from the repository root.
+### Network Proxy
 
-```sh
-npm install
-dsh plugin --profile web add .
-```
+The plugin follows DSH's network settings (**Follow DSH**) by default. If you route traffic through a manual Windows proxy and cannot connect during sign-in:
 
-For Desktop, enter the absolute path to this repository in the plugin manager's
-**Add plugin** dialog.
+1. Go to **Settings → OpenAI Codex → Proxy**.
+2. Select **Windows system proxy** — new requests switch immediately without restarting DSH.
+3. Click the reload icon (**Reload system proxy**) whenever you update Windows proxy settings.
 
-## Usage
+See the [Advanced Guide](https://github.com/gooosie/dsh-openai-codex-auth/blob/main/docs/advanced.md#network-proxy) for environment variables (`HTTPS_PROXY`, `NO_PROXY`) and proxy limitations (PAC / SOCKS).
 
-1. Open **Settings → OpenAI Codex** and select **Sign in with ChatGPT**.
-2. Open the verification page, enter the displayed device code, and authorize.
-3. Select a model under **OpenAI Codex** in the model selector.
+### Reset Cards
 
-The settings page follows DSH's interface language. Translations are available
-in English, Simplified Chinese, Japanese, Spanish, French, German, Russian, and
-Brazilian Portuguese.
+Available cards are listed under **Reset credits** in order of earliest expiry:
 
-DSH agents can call `codex_login`, `codex_status`, and `codex_logout`. The tools
-use DSH's saved language preference, or the host system language when no
-preference is saved. English is the fallback for unsupported languages.
+- Check the card's expiry date, click **Use reset**, and confirm. Confirming may consume one card across your account and cannot be undone.
+- If a redemption result is uncertain, check your remaining quota and card count first. To retry safely without consuming another card, stay in the same tab and click **Retry same reset**.
 
-### Reset cards
-
-Below usage, the card shows the available reset count and each available Codex
-card's expiry in your local time, earliest first. Each row has its own **Use reset**
-button targeting that specific card; confirmation shows its expiry.
-Missing expiry or failed detail reads are
-shown explicitly, not as zero cards. **Use reset** opens a confirmation dialog;
-only confirming sends a request that may consume one account-wide card.
-The server determines which eligible limits reset. Uncertain results
-must be retried with the same request; do not start another reset in another window.
-This uses a private ChatGPT backend contract and is best-effort. Redemption has
-only been tested with mocks, never with real cards.
-
-### Network proxy
-
-Choose **Settings → OpenAI Codex → Proxy**; new requests switch immediately
-(stored as this plugin's `proxyMode` configuration):
-
-- `host` (default): follow DSH. Configure `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`
-  and `NO_PROXY` before launch, or in `$DSH_HOME/.env`.
-- `system`: use the current Windows user's manual HTTP/HTTPS system proxy and
-  bypass list for sign-in, token refresh, usage and model requests. Model requests
-  use SSE, not WebSocket. OAuth runs in an isolated Worker; host environment
-  variables and the global dispatcher are not modified.
-
-PAC, auto-discovery, SOCKS-only and proxy URLs containing credentials are not
-supported. Missing/unsupported manual HTTPS proxy settings fail closed rather
-than falling back to direct connections. Explicit system bypass entries connect
-directly. External browser authorization pages are outside this setting's scope.
-Active requests finish using their original route. Click **Reload system proxy**
-after changing Windows proxy settings. A failed change preserves the active mode.
-Changing the host's environment variables still requires restarting DSH itself.
-
-For example, in PowerShell (replace the address with your proxy):
-
-```powershell
-$env:HTTPS_PROXY = "http://127.0.0.1:7897"
-dsh web
-```
+> Reset card redemption relies on a private ChatGPT endpoint and is best-effort.
 
 ## Uninstall
 
-Sign out under **Settings → OpenAI Codex** in the profile you are removing.
+Sign out under **Settings → OpenAI Codex** first.
 
-On Windows Desktop, remove `dsh-openai-codex-auth` in Desktop's plugin manager
-and restart if prompted.
-
-For CLI / Web, run the following and restart DSH.
+- **Windows Desktop:** Remove `dsh-openai-codex-auth` on the **Plugins** page and restart if prompted.
+- **Web / CLI:** Run the command below and restart DSH:
 
 ```sh
 dsh plugin --profile web remove dsh-openai-codex-auth
 ```
 
-## Legacy versions
+## Documentation & Links
 
-For DSH `0.1.7-rc.2`, install `dsh-openai-codex-auth@0.4.2`.
-
-### Windows Desktop `0.2.0-rc.2`
-
-This version can also use its bundled CLI. Open Desktop once to initialize its
-profile. If you are uninstalling, sign out in Settings first. Then **fully quit
-Desktop**, including the tray process. Set the path to the bundled CLI in
-PowerShell, adjusting it for a custom installation.
-
-```powershell
-$desktopDsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"
-```
-
-To install, run the following.
-
-```powershell
-& $desktopDsh plugin --profile desktop add dsh-openai-codex-auth
-```
-
-To install from source on this version, run the same command from the
-repository root with `.` as the package specifier.
-
-To uninstall, run the following with the same bundled CLI.
-
-```powershell
-& $desktopDsh plugin --profile desktop remove dsh-openai-codex-auth
-```
-
-Reopen Desktop after either operation.
-
-## Security
-
-- DSH's credential service stores OAuth tokens under `PI_OAUTH_OPENAI_CODEX`.
-  Its default local store is `$DSH_HOME/.credentials.yaml`. The settings page
-  receives sanitized login and usage state.
-- Usage data retains aggregate percentages, reset times, Credits, and reset-card counts, expiry timestamps and opaque card IDs for selection.
-- Never commit or share `.credentials.yaml`, `auth.json`, or environment files.
-
-Report security issues privately according to [SECURITY.md](./SECURITY.md).
-
-## Development
-
-```sh
-npm run check
-npm test
-npm pack --dry-run
-```
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting changes.
-
-## License
-
-[MIT](./LICENSE)
+- **[Advanced Guide](https://github.com/gooosie/dsh-openai-codex-auth/blob/main/docs/advanced.md)** — Compatibility troubleshooting, pinned versions, proxy internals, source installation, and legacy DSH releases.
+- **[Security Policy](./SECURITY.md)** — How credentials are stored and how to report vulnerabilities privately.
+- **[Contributing](./CONTRIBUTING.md)** — Local checks, test matrix, and PR guidelines.
+- **[MIT License](./LICENSE)** — Community project, not affiliated with or endorsed by OpenAI or DeepSeek.

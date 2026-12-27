@@ -98,20 +98,27 @@ test("web client uses the host store without legacy runtime dependencies", () =>
 	assert.match(client, /react\.useSyncExternalStore/);
 });
 
-test("READMEs document the DSH version range and keep Desktop CLI commands in the legacy section", () => {
-	const versions = packageJson.peerDependencies["@deepseek-ai/dsh-llm"].split(" || ");
-	const readmes = [
-		["README.md", "Requirements", "Legacy versions"],
-		["README.zh-CN.md", "要求", "旧版说明"]
+test("Quick starts use unversioned installs and link to guides with compatibility and legacy details", () => {
+	const repo = packageJson.homepage.split("#")[0];
+	const guides = [
+		["README.md", "docs/advanced.md", "Legacy versions"],
+		["README.zh-CN.md", "docs/advanced.zh-CN.md", "旧版说明"]
 	];
-	for (const [filename, requirementsHeading, legacyHeading] of readmes) {
-		const sections = readFileSync(join(projectRoot, filename), "utf8").replaceAll("\r\n", "\n").split("\n## ");
-		const requirements = sections.find((section) => section.startsWith(`${requirementsHeading}\n`));
-		assert.ok(requirements, `${filename} has a requirements section`);
-		for (const version of versions) {
-			assert.ok(requirements.includes(`\`${version}\``), `${filename} documents DSH ${version}`);
-		}
+	for (const [readme, filename, legacyHeading] of guides) {
+		const quickStart = readFileSync(join(projectRoot, readme), "utf8");
+		assert.ok(quickStart.includes(`](${repo}/blob/main/${filename})`), `${readme} links to ${filename}`);
+		assert.match(quickStart, /^dsh plugin --profile web add dsh-openai-codex-auth$/m);
+		assert.doesNotMatch(quickStart, /\b\d+\.\d+\.(?:\d+|x)\b/, readme);
+		assert.doesNotMatch(quickStart, /(?:dsh\.cmd|plugin --profile desktop)/, readme);
 
+		const guide = readFileSync(join(projectRoot, filename), "utf8").replaceAll("\r\n", "\n");
+		assert.ok(guide.includes("](../package.json)"), `${filename} links to the declared peer ranges`);
+		assert.ok(guide.includes("](../CONTRIBUTING.md#compatibility-checks)"), `${filename} links to test results`);
+		const pinned = `dsh plugin --profile web add ${packageJson.name}@${packageJson.version}`;
+		const details = guide.match(/<details>[\s\S]*?<\/details>/g) ?? [];
+		assert.ok(details.some((block) => block.includes(pinned)), `${filename} folds the pinned install`);
+
+		const sections = guide.split("\n## ");
 		const legacy = sections.find((section) => section.startsWith(`${legacyHeading}\n`));
 		assert.ok(legacy, `${filename} has a legacy section`);
 		assert.match(legacy, /plugin --profile desktop add dsh-openai-codex-auth/);
