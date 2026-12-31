@@ -22,7 +22,7 @@ dsh plugin --profile web list --depth 0
 If you need the latest tested release immediately, install it explicitly (note that pinning may cause pnpm to bypass its minimum release age for this version—only do this if you trust the release):
 
 ```sh
-dsh plugin --profile web add dsh-openai-codex-auth@0.7.4
+dsh plugin --profile web add dsh-openai-codex-auth@0.7.5
 ```
 
 Restart the Web service after installing.
@@ -36,6 +36,10 @@ See [package.json](../package.json) for declared peer ranges and [CONTRIBUTING.m
 - Verify that your [ChatGPT account has Codex access](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) and device-code sign-in is enabled.
 - Available models depend on both your account entitlements and DSH's bundled `pi-ai` catalog.
 - If DSH reports a provider conflict, disable the built-in OpenAI Codex provider (`llm-pi-ai.providers.openai-codex`) before enabling this plugin. DSH supplies `pi-ai` automatically.
+
+### Usage is unavailable even though you are signed in
+
+The server can expire a token before the date shown in Settings. If the usage or reset-card query returns `401 token_expired`, the plugin refreshes the token and retries each affected query once. Both queries share one refresh. The plugin never automatically retries a reset-card redemption.
 
 ## Network Proxy
 

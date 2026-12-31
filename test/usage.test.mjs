@@ -129,12 +129,23 @@ test("usage accepts valid JSON exactly at the 1 MiB limit", async () => {
 	assert.deepEqual(usage, parseCodexUsage(payload, 1000000));
 });
 
-test("usage cancels an HTTP error body without reading private details", async () => {
+test("usage cancels non-401 HTTP error bodies without reading private details", async () => {
 	let cancelled = false;
 	const response = new Response(new ReadableStream({
 		cancel() { cancelled = true; }
+	}), { status: 403 });
+	await assert.rejects(requestCodexUsage({ access: "fake-token", accountId: "fake-account" },
+		async () => response), { message: "OpenAI Codex usage request failed (403)" });
+	assert.equal(cancelled, true);
+});
+
+test("usage bounds and discards a chunked 401 without exposing the payload", async () => {
+	let cancelled = false;
+	const response = new Response(new ReadableStream({
+		pull(controller) { controller.enqueue(new Uint8Array(600_000)); },
+		cancel() { cancelled = true; }
 	}), { status: 401 });
 	await assert.rejects(requestCodexUsage({ access: "fake-token", accountId: "fake-account" },
-		async () => response), { message: "OpenAI Codex usage request failed (401)" });
+		async () => response), { name: "Error", message: "OpenAI Codex usage request failed (401)" });
 	assert.equal(cancelled, true);
 });

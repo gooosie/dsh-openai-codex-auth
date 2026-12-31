@@ -22,7 +22,7 @@ dsh plugin --profile web list --depth 0
 如需立即安装经验证的最新版本，可显式指定版本号（指定版本可能使 pnpm 绕过该版本的冷却期，请先确认你信任该发布）：
 
 ```sh
-dsh plugin --profile web add dsh-openai-codex-auth@0.7.4
+dsh plugin --profile web add dsh-openai-codex-auth@0.7.5
 ```
 
 安装后重启 Web 服务即可生效。
@@ -36,6 +36,10 @@ dsh plugin --profile web add dsh-openai-codex-auth@0.7.4
 - 确认你的 [ChatGPT 账号具备 Codex 使用资格](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) 并已开启设备码登录。
 - 可用模型同时取决于账号权限与 DSH 内置的 `pi-ai` 模型目录。
 - 若提示提供方冲突，请先停用 DSH 内置的 OpenAI Codex（`llm-pi-ai.providers.openai-codex`），再启用本插件。DSH 已自带 `pi-ai`，无需单独安装。
+
+### 已登录却无法读取用量
+
+服务端可能在设置页显示的到期时间之前判定令牌过期。用量或重置卡查询返回 `401 token_expired` 时，插件会自动续期，并将受影响的查询各重试一次。两项查询共用一次续期。插件不会自动重试重置卡兑换操作。
 
 ## 网络代理
 

@@ -22,6 +22,21 @@ Web and native Desktop results separately. Keep version ranges in
 `package.json` and record tested releases below.
 
 <details>
+<summary>Test results for plugin 0.7.5</summary>
+
+The patched runtime was verified with a live account in Windows Desktop
+`0.4.0-rc.2` (Node.js `24.22.3`, pi-ai `1.11.0`) using the Windows system
+proxy. The settings page recovered usage and reset-card counts after
+`401 token_expired`. The next poll succeeded without a second refresh.
+No reset card was redeemed.
+
+Offline tests used DSH `0.4.0-rc.1`, pi-ai `1.12.0` and Node.js `24.22.3`
+and `26.15.1`. Mock responses covered concurrent expiry, failed refresh,
+the one-retry limit, account changes and sign-out during refresh.
+
+</details>
+
+<details>
 <summary>Test results for plugin 0.7.4</summary>
 
 | Environment | DSH releases checked |
